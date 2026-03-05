@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "manual-whisper-test"
+  },
+  "targets": {
+    "manual-whisper-test": {
+      "hosting": {
+        "landing": [
+          "telegram-ai-router"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

@@ -1,0 +1,21 @@
+{
+  "name": "telegram-ai-router",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "deploy:landing": "firebase deploy --only hosting:landing",
+    "deploy:landing:preview": "firebase hosting:channel:deploy preview --only landing --expires 7d",
+    "serve:landing": "firebase emulators:start --only hosting",
+    "push:single": "bash scripts/push-single-commit.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "node-telegram-bot-api": "^0.67.0"
+  }
+}

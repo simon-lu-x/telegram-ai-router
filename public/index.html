@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A Telegram bot for routing configured commands and reporting task progress." />
+    <title>telegram-ai-router</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg-1: #f4efe6;
+        --bg-2: #dce8f5;
+        --ink: #0f172a;
+        --muted: #475569;
+        --card: rgba(255, 255, 255, 0.78);
+        --line: rgba(15, 23, 42, 0.14);
+        --accent: #0ea5e9;
+        --accent-2: #f97316;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        overflow-x: hidden;
+        color: var(--ink);
+        font-family: "Space Grotesk", sans-serif;
+        background:
+          radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.25), transparent 36%),
+          radial-gradient(circle at 88% 6%, rgba(249, 115, 22, 0.2), transparent 34%),
+          linear-gradient(150deg, var(--bg-1), var(--bg-2));
+      }
+      .grid-overlay {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.28;
+        background-image: linear-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+        background-size: 34px 34px;
+      }
+      main {
+        position: relative;
+        z-index: 1;
+        width: min(1360px, 96vw);
+        margin: 28px auto 8px;
+      }
+      .hero {
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        padding: 42px;
+        background: var(--card);
+        backdrop-filter: blur(6px);
+        box-shadow: 0 20px 65px rgba(15, 23, 42, 0.14);
+        animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      .hero-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 28px;
+        align-items: center;
+      }
+      .hero-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .chip {
+        display: inline-block;
+        font: 500 12px/1 "IBM Plex Mono", monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.9);
+      }
+      .lang-toggle {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.7);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 7px 12px;
+        font: 500 12px/1 "IBM Plex Mono", monospace;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+      }
+      .lang-toggle:hover {
+        background: rgba(255, 255, 255, 0.95);
+      }
+      h1 {
+        margin: 16px 0 12px;
+        font-size: clamp(2rem, 4.6vw, 4.1rem);
+        line-height: 1.02;
+        letter-spacing: -0.03em;
+      }
+      .lead {
+        margin: 0;
+        max-width: 68ch;
+        color: var(--muted);
+        font-size: clamp(1rem, 1.6vw, 1.2rem);
+      }
+      .actions {
+        margin-top: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .btn {
+        text-decoration: none;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-weight: 700;
+        transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      }
+      .btn.primary {
+        color: white;
+        background: linear-gradient(90deg, var(--accent), #0284c7);
+        box-shadow: 0 10px 26px rgba(14, 165, 233, 0.35);
+      }
+      .btn.ghost {
+        color: var(--ink);
+        border-color: var(--line);
+        background: rgba(255, 255, 255, 0.7);
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .cards {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 16px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.86);
+        padding: 24px;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+        animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      .card:nth-child(2) { animation-delay: 90ms; }
+      .card:nth-child(3) { animation-delay: 160ms; }
+      .span-7 { grid-column: span 7; }
+      .span-5 { grid-column: span 5; }
+      .span-12 { grid-column: span 12; }
+      h2 {
+        margin: 0 0 12px;
+        font-size: 1.25rem;
+        letter-spacing: -0.02em;
+      }
+      ul, ol {
+        margin: 0;
+        padding-left: 20px;
+        color: var(--muted);
+      }
+      li { margin: 8px 0; }
+      code {
+        font-family: "IBM Plex Mono", monospace;
+        background: rgba(15, 23, 42, 0.08);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: .92em;
+      }
+      .repo {
+        display: inline-block;
+        margin-top: 12px;
+        word-break: break-all;
+        color: #0369a1;
+        font-family: "IBM Plex Mono", monospace;
+      }
+      .preview-panel {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.86);
+        padding: 14px;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      }
+      .preview-title {
+        margin: 0 0 10px;
+        font: 500 12px/1 "IBM Plex Mono", monospace;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .preview-main {
+        width: 100%;
+        height: 340px;
+        object-fit: cover;
+        object-position: top center;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        display: block;
+        background: #e2e8f0;
+      }
+      .preview-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .preview-shot {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: white;
+        padding: 8px;
+      }
+      .preview-shot img {
+        width: 100%;
+        height: 340px;
+        object-fit: cover;
+        object-position: top center;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        display: block;
+        background: #e2e8f0;
+      }
+      footer {
+        margin-top: 10px;
+        color: var(--muted);
+        text-align: center;
+        font-size: .9rem;
+      }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @media (max-width: 900px) {
+        .hero { padding: 26px; border-radius: 22px; }
+        .hero-layout { grid-template-columns: 1fr; }
+        .hero-head { align-items: flex-start; }
+        .preview-grid { grid-template-columns: 1fr; }
+        .preview-main,
+        .preview-shot img { height: 240px; }
+        .span-7, .span-5 { grid-column: span 12; }
+      }
+      @media (max-width: 560px) {
+        main {
+          width: 100vw;
+          margin: 0;
+          padding: 10px 8px 12px;
+        }
+        .hero {
+          padding: 18px 16px;
+          border-radius: 20px;
+        }
+        .card {
+          padding: 16px;
+          border-radius: 16px;
+        }
+        .cards {
+          margin-top: 14px;
+          gap: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid-overlay" aria-hidden="true"></div>
+    <main>
+      <section class="hero">
+        <div class="hero-layout">
+          <div>
+            <div class="hero-head">
+              <span class="chip" data-i18n="chip">Telegram + AI Router</span>
+              <button class="lang-toggle" type="button" id="langToggle" aria-label="Toggle language">EN / 中</button>
+            </div>
+            <h1 data-i18n="heroTitle">Vibe Coding in Telegram</h1>
+            <p class="lead">
+              <strong>telegram-ai-router</strong> <span data-i18n="heroLead">routes Telegram commands into your local workflow and sends progress plus key output back to the same chat. It supports project-based context switching and session resume, as long as your local tools and environment are configured.</span>
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="/downloads/telegram-ai-router-latest.zip" download data-i18n="openRepo">Download Code Package</a>
+              <a class="btn ghost" href="#setup" data-i18n="setup3Steps">Setup in 3 Steps</a>
+            </div>
+          </div>
+          <div class="preview-panel" aria-label="Product preview">
+            <p class="preview-title" data-i18n="productPreview">Product Preview</p>
+            <div class="preview-grid">
+              <div class="preview-shot">
+                <img class="preview-main" src="/assets/product-chat.png" data-i18n-alt="chatAlt" alt="Telegram AI router desktop workflow screenshot" loading="eager" />
+              </div>
+              <div class="preview-shot">
+                <img src="/assets/product-mobile.png" data-i18n-alt="mobileAlt" alt="Telegram AI router mobile screenshot" loading="lazy" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cards">
+        <article class="card span-7">
+          <h2 data-i18n="whatItIs">Use Cases</h2>
+          <ul>
+            <li data-i18n="feature1">Start a fresh task and control planning mode in chat (<code>/new</code> + <code>/plan</code>).</li>
+            <li data-i18n="feature2">Resume an earlier session and continue from context (<code>/resume</code>).</li>
+            <li data-i18n="feature3">Switch project workdirs before running tasks (<code>/project</code>).</li>
+            <li data-i18n="feature4">Tune model or stop the current run when needed (<code>/model</code> + <code>/stop</code>).</li>
+          </ul>
+        </article>
+
+        <article class="card span-5" id="setup">
+          <h2 data-i18n="howToSetup">How To Set Up</h2>
+          <ol>
+            <li data-i18n="step1">Install dependencies: <code>npm install</code></li>
+            <li data-i18n="step2">Prepare env: <code>cp .env.example .env.router</code></li>
+            <li data-i18n="step3">Start router: <code>npm start</code></li>
+          </ol>
+          <p style="margin:12px 0 0;color:var(--muted);font-size:.95rem" data-i18n="runtimeHint">
+            Requires a stable runtime host to stay online.
+          </p>
+        </article>
+      </section>
+
+      <footer data-i18n="footer">A Telegram entrypoint focused on verified command routing workflows.</footer>
+    </main>
+    <script>
+      const copy = {
+        en: {
+          chip: "Telegram + AI Router",
+          heroTitle: "Vibe Coding in Telegram",
+          heroLead: "routes Telegram commands into your local workflow and sends progress plus key output back to the same chat. It supports project-based context switching and session resume, as long as your local tools and environment are configured.",
+          openRepo: "Download Code Package",
+          setup3Steps: "Setup in 3 Steps",
+          productPreview: "Product Preview",
+          chatAlt: "Telegram AI router desktop workflow screenshot",
+          mobileAlt: "Telegram AI router mobile screenshot",
+          whatItIs: "Use Cases",
+          feature1: "Start a fresh task and control planning mode in chat (<code>/new</code> + <code>/plan</code>).",
+          feature2: "Resume an earlier session and continue from context (<code>/resume</code>).",
+          feature3: "Switch project workdirs before running tasks (<code>/project</code>).",
+          feature4: "Tune model or stop the current run when needed (<code>/model</code> + <code>/stop</code>).",
+          howToSetup: "How To Set Up",
+          step1: "Install dependencies: <code>npm install</code>",
+          step2: "Prepare env: <code>cp .env.example .env.router</code>",
+          step3: "Start router: <code>npm start</code>",
+          runtimeHint: "Requires a stable runtime host to stay online.",
+          footer: "A Telegram entrypoint focused on verified command routing workflows."
+        },
+        zh: {
+          chip: "Telegram + AI 路由器",
+          heroTitle: "在 Telegram 里 Vibe Coding",
+          heroLead: "把 Telegram 里的指令接到你本地工作流；任务进度与关键输出会回到同一会话。支持按项目切换上下文与恢复历史会话，前提是本地工具与环境已配置。",
+          openRepo: "下载代码包",
+          setup3Steps: "3 步完成配置",
+          productPreview: "产品预览",
+          chatAlt: "Telegram AI 路由器桌面端流程截图",
+          mobileAlt: "Telegram AI 路由器移动端截图",
+          whatItIs: "典型使用场景",
+          feature1: "在聊天里开新任务并切换规划模式（<code>/new</code> + <code>/plan</code>）。",
+          feature2: "中途恢复历史会话并继续上下文（<code>/resume</code>）。",
+          feature3: "执行前切换项目工作目录（<code>/project</code>）。",
+          feature4: "按需切换模型或停止当前任务（<code>/model</code> + <code>/stop</code>）。",
+          howToSetup: "如何配置",
+          step1: "安装依赖：<code>npm install</code>",
+          step2: "准备环境变量：<code>cp .env.example .env.router</code>",
+          step3: "启动路由器：<code>npm start</code>",
+          runtimeHint: "需要稳定在线的运行主机。",
+          footer: "一个聚焦可验证命令路由工作流的 Telegram 入口。"
+        }
+      };
+
+      const langToggle = document.getElementById("langToggle");
+      const html = document.documentElement;
+      const savedLang = localStorage.getItem("lang");
+      const preferred = savedLang || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en");
+      let currentLang = preferred in copy ? preferred : "en";
+
+      function applyLang(lang) {
+        const dict = copy[lang] || copy.en;
+        document.querySelectorAll("[data-i18n]").forEach((node) => {
+          const key = node.getAttribute("data-i18n");
+          if (!key || !(key in dict)) return;
+          node.innerHTML = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-alt]").forEach((node) => {
+          const key = node.getAttribute("data-i18n-alt");
+          if (!key || !(key in dict)) return;
+          node.setAttribute("alt", dict[key]);
+        });
+        html.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
+        langToggle.textContent = lang === "zh" ? "中 / EN" : "EN / 中";
+        localStorage.setItem("lang", lang);
+      }
+
+      applyLang(currentLang);
+      langToggle.addEventListener("click", () => {
+        currentLang = currentLang === "zh" ? "en" : "zh";
+        applyLang(currentLang);
+      });
+    </script>
+  </body>
+</html>
