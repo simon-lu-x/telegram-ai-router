@@ -25,6 +25,13 @@ refresh_download_package() {
   # Export tracked files from HEAD into a temp tree, then remove local-only/packaging artifacts.
   git checkout-index -a --prefix="${tmpdir}/"
   rm -rf "${tmpdir}/.vscode" \
+         "${tmpdir}/.firebase" \
+         "${tmpdir}/.github" \
+         "${tmpdir}/assets" \
+         "${tmpdir}/scripts" \
+         "${tmpdir}/firebase.json" \
+         "${tmpdir}/.firebaserc" \
+         "${tmpdir}/public" \
          "${tmpdir}/AGENTS.md" \
          "${tmpdir}/${DOWNLOAD_ZIP}" \
          "${tmpdir}/${DOWNLOAD_COMMIT_FILE}" \
