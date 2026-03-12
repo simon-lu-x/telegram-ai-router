@@ -3,25 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Coconut.AI — Your own personal AI coconut. Routes Telegram commands into local Codex, Claude, and Gemini workflows. The coconut way 🥥" />
-    <title>Coconut.AI — The coconut way 🥥</title>
+    <meta name="description" content="Coconut.AI — Your own personal AI coconut. Routes Telegram commands into local Codex, Claude, and Gemini workflows. The coconut way" />
+    <title>Coconut.AI — The coconut way</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-      /* ── Tokens ── */
+      /* ── Tokens: Sand & Coconut ── */
       :root {
-        --bg:      #0b1a10;
-        --bg-2:    #0f2318;
-        --surface: rgba(255, 255, 255, 0.05);
-        --surface-hover: rgba(255, 255, 255, 0.09);
-        --line:    rgba(255, 255, 255, 0.10);
-        --ink:     #f0fdf4;
-        --muted:   #86efac;
-        --dim:     #4ade80;
-        --accent:  #22c55e;
-        --gold:    #fbbf24;
-        --code-bg: rgba(34, 197, 94, 0.10);
+        --bg:      #fcf8f2;
+        --bg-2:    #f5eee0;
+        --surface: rgba(45, 90, 39, 0.05);
+        --surface-hover: rgba(45, 90, 39, 0.08);
+        --line:    rgba(45, 90, 39, 0.10);
+        --ink:     #2c2a26;
+        --muted:   #5c574f;
+        --dim:     #8c8579;
+        --accent:  #2d5a27;
+        --gold:    #b45309;
+        --code-bg: rgba(45, 90, 39, 0.08);
       }
 
       /* ── Reset ── */
@@ -30,25 +31,14 @@
       body {
         background-color: var(--bg);
         background-image:
-          radial-gradient(ellipse 60% 50% at 50% -10%, rgba(34, 197, 94, 0.18), transparent),
-          radial-gradient(ellipse 40% 40% at 90% 20%, rgba(251, 191, 36, 0.10), transparent),
-          radial-gradient(ellipse 50% 60% at 10% 80%, rgba(20, 184, 166, 0.08), transparent);
+          /* Soft sun glow */
+          radial-gradient(ellipse 80% 50% at 50% -10%, rgba(251, 191, 36, 0.15), transparent),
+          /* Beach water touch */
+          radial-gradient(ellipse 60% 40% at 50% 110%, rgba(34, 197, 94, 0.08), transparent);
         color: var(--ink);
         font-family: "Space Grotesk", sans-serif;
         min-height: 100vh;
         overflow-x: hidden;
-      }
-
-      /* ── Subtle grid ── */
-      body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        background-image:
-          linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-        background-size: 40px 40px;
       }
 
       /* ── Nav ── */
@@ -61,7 +51,7 @@
         justify-content: space-between;
         padding: 0 clamp(20px, 5vw, 64px);
         height: 60px;
-        background: rgba(11, 26, 16, 0.80);
+        background: rgba(252, 248, 242, 0.85);
         backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--line);
       }
@@ -72,7 +62,12 @@
         text-decoration: none;
         color: var(--ink);
       }
-      .nav-logo { font-size: 1.5rem; line-height: 1; }
+      .nav-logo { display: flex; align-items: center; }
+      .coconut-icon { height: 1.4rem; width: auto; }
+      .mascot-img { width: 1em; height: 1em; display: block; }
+      .btn-icon { height: 1.1em; width: auto; vertical-align: -0.15em; margin-right: 8px; }
+      .footer-icon { height: 1.2rem; width: auto; vertical-align: middle; }
+
       .nav-name {
         font-weight: 700;
         font-size: 1.05rem;
@@ -101,6 +96,24 @@
       }
       .lang-toggle:hover { background: var(--surface); }
 
+      .theme-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+      }
+      .theme-toggle:hover {
+        background: var(--surface);
+        transform: scale(1.05);
+      }
+
       /* ── Hero ── */
       .hero {
         display: flex;
@@ -111,14 +124,26 @@
         position: relative;
       }
       .mascot-wrap {
-        font-size: clamp(4rem, 10vw, 7rem);
+        font-size: clamp(8rem, 20vw, 14rem);
         line-height: 1;
         margin-bottom: 28px;
         animation: bob 4s ease-in-out infinite;
-        filter: drop-shadow(0 0 40px rgba(34, 197, 94, 0.35));
+        filter: drop-shadow(0 0 40px var(--code-bg));
         cursor: default;
         user-select: none;
       }
+
+      /* Sunglasses logic: Only show in light mode (default) */
+      .mascot-img {
+        width: 1em;
+        height: 1em;
+        display: block;
+      }
+      /* We will inject SVG directly or use CSS mask if needed, but for now we manipulate SVG content with JS/CSS if we can access shadow dom or just have it in SVG */
+      /* Since we use <img>, we can't easily reach inside. Let's use CSS on a wrapper if we have to. */
+      /* Actually, let's use a filter or just swap the src if needed, but the user asked for sunglasses in light mode. */
+      /* Best approach for <img> is either separate files or a filter. But since I can't easily add sunglasses via filter, I will use a class to toggle a different SVG or use an inline SVG. */
+      /* Let's stick to inline SVG for the mascot to allow internal CSS control. */
       @keyframes bob {
         0%, 100% { transform: translateY(0) rotate(-3deg); }
         50%       { transform: translateY(-10px) rotate(3deg); }
@@ -136,10 +161,7 @@
         letter-spacing: -0.04em;
         line-height: 1;
         margin-bottom: 10px;
-        background: linear-gradient(135deg, #f0fdf4 30%, var(--accent) 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+        color: var(--accent);
       }
       .hero-tagline {
         font-size: clamp(1rem, 2.2vw, 1.3rem);
@@ -150,7 +172,7 @@
       }
       .hero-lead {
         font-size: clamp(0.9rem, 1.5vw, 1.05rem);
-        color: rgba(240,253,244,0.55);
+        color: var(--muted);
         max-width: 58ch;
         line-height: 1.7;
         margin-bottom: 36px;
@@ -161,7 +183,7 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        background: var(--surface);
+        background: white;
         border: 1px solid var(--line);
         border-radius: 14px;
         padding: 16px 20px;
@@ -169,6 +191,7 @@
         max-width: 480px;
         width: 100%;
         text-align: left;
+        box-shadow: 0 4px 12px rgba(45, 90, 39, 0.04);
       }
       .install-block .i-label {
         font: 500 10px/1 "IBM Plex Mono", monospace;
@@ -182,7 +205,7 @@
         color: var(--accent);
         background: none;
       }
-      .install-block .i-comment { color: rgba(134, 239, 172, 0.4); }
+      .install-block .i-comment { color: var(--dim); opacity: 0.5; }
 
       /* ── CTA buttons ── */
       .actions {
@@ -203,21 +226,21 @@
         cursor: pointer;
       }
       .btn.primary {
-        color: #0b1a10;
+        color: #fcf8f2;
         background: var(--accent);
-        box-shadow: 0 0 28px rgba(34, 197, 94, 0.35);
+        box-shadow: 0 4px 20px rgba(45, 90, 39, 0.2);
       }
       .btn.primary:hover {
         transform: translateY(-2px);
-        box-shadow: 0 0 40px rgba(34, 197, 94, 0.5);
+        box-shadow: 0 8px 30px rgba(45, 90, 39, 0.3);
       }
       .btn.ghost {
         color: var(--ink);
         border-color: var(--line);
-        background: var(--surface);
+        background: white;
       }
       .btn.ghost:hover {
-        background: var(--surface-hover);
+        background: var(--bg-2);
         transform: translateY(-2px);
       }
 
@@ -233,7 +256,7 @@
         font: 500 11px/1 "IBM Plex Mono", monospace;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: rgba(134, 239, 172, 0.4);
+        color: var(--dim);
         margin-right: 4px;
       }
       .badge {
@@ -242,7 +265,7 @@
         border: 1px solid var(--line);
         border-radius: 999px;
         color: var(--muted);
-        background: var(--surface);
+        background: white;
         letter-spacing: 0.04em;
       }
 
@@ -258,17 +281,19 @@
         font-weight: 700;
         letter-spacing: -0.03em;
         margin-bottom: 8px;
+        color: var(--accent);
       }
       .section-sub {
         text-align: center;
-        color: rgba(134, 239, 172, 0.6);
+        color: var(--muted);
         font-size: 0.98rem;
         margin-bottom: 40px;
       }
       .divider {
-        height: 1px;
-        background: var(--line);
-        margin: 0 clamp(20px, 5vw, 64px) 64px;
+        height: 60px;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 1200 60' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 30c300 30 600-30 900 30 100 20 200 10 300 0' stroke='rgba(45, 90, 39, 0.12)' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+        background-size: 100% 100%;
+        margin: 40px 0;
       }
 
       /* ── Feature grid ── */
@@ -279,20 +304,20 @@
         margin-bottom: 80px;
       }
       .feat-card {
-        background: var(--surface);
+        background: white;
         border: 1px solid var(--line);
         border-radius: 20px;
         padding: 28px 24px;
         transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        box-shadow: 0 4px 12px rgba(45, 90, 39, 0.04);
       }
       .feat-card:hover {
-        background: var(--surface-hover);
-        border-color: rgba(34, 197, 94, 0.25);
+        background: var(--bg-2);
+        border-color: var(--accent);
         transform: translateY(-2px);
       }
       .feat-icon {
-        font-size: 1.8rem;
-        line-height: 1;
+        color: var(--accent);
         margin-bottom: 14px;
         display: block;
       }
@@ -306,7 +331,7 @@
       .feat-desc {
         font-size: 0.88rem;
         line-height: 1.65;
-        color: rgba(134, 239, 172, 0.6);
+        color: var(--muted);
       }
       .feat-desc code {
         font-family: "IBM Plex Mono", monospace;
@@ -315,6 +340,44 @@
         color: var(--accent);
         padding: 1px 5px;
         border-radius: 5px;
+      }
+
+      /* ── Product Preview ── */
+      .product-preview {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+        align-items: center;
+        margin-bottom: 80px;
+      }
+      .preview-img {
+        width: 100%;
+        max-width: 960px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        box-shadow: 0 30px 60px rgba(45, 90, 39, 0.15);
+        background: white;
+      }
+      .preview-img.mobile {
+        max-width: 320px;
+      }
+      .preview-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        width: 100%;
+      }
+      @media (min-width: 1024px) {
+        .preview-row {
+          flex-direction: row;
+          justify-content: center;
+          align-items: flex-start;
+          gap: 40px;
+        }
+        .preview-img.desktop {
+          max-width: 700px;
+        }
       }
 
       /* ── Setup ── */
@@ -327,10 +390,11 @@
         gap: 16px;
       }
       .step {
-        background: var(--surface);
+        background: white;
         border: 1px solid var(--line);
         border-radius: 20px;
         padding: 28px 24px;
+        box-shadow: 0 4px 12px rgba(45, 90, 39, 0.04);
       }
       .step-num {
         display: inline-flex;
@@ -339,8 +403,8 @@
         width: 28px;
         height: 28px;
         border-radius: 8px;
-        background: rgba(34, 197, 94, 0.15);
-        border: 1px solid rgba(34, 197, 94, 0.3);
+        background: var(--code-bg);
+        border: 1px solid var(--line);
         font: 700 13px/1 "IBM Plex Mono", monospace;
         color: var(--accent);
         margin-bottom: 14px;
@@ -357,16 +421,81 @@
         background: var(--code-bg);
         padding: 10px 14px;
         border-radius: 10px;
-        border: 1px solid rgba(34, 197, 94, 0.15);
+        border: 1px solid var(--line);
         display: block;
         word-break: break-all;
       }
       .step-hint {
         margin-top: 10px;
         font-size: 0.83rem;
-        color: rgba(134, 239, 172, 0.45);
+        color: var(--muted);
+        opacity: 0.8;
         line-height: 1.5;
       }
+      .help-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+        margin-top: 8px;
+        font-weight: 500;
+        transition: opacity 0.2s;
+      }
+      .help-link:hover { opacity: 0.8; }
+
+      /* ── Modal ── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 20px;
+      }
+      .modal-content {
+        background: var(--bg-2);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        max-width: 500px;
+        width: 100%;
+        padding: 32px;
+        position: relative;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .modal-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        color: var(--muted);
+        cursor: pointer;
+        background: none;
+        border: none;
+      }
+      .modal-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: var(--ink);
+      }
+      .modal-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .modal-list li {
+        font-size: 0.95rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .modal-list b { color: var(--accent); }
 
       /* ── Footer ── */
       footer {
@@ -388,7 +517,7 @@
       }
       .footer-tagline {
         font: 500 12px/1 "IBM Plex Mono", monospace;
-        color: rgba(134, 239, 172, 0.35);
+        color: var(--accent);
         letter-spacing: 0.06em;
       }
 
@@ -413,7 +542,7 @@
     <!-- Nav -->
     <nav>
       <a class="nav-brand" href="/">
-        <span class="nav-logo">🥥</span>
+        <span class="nav-logo"><img src="assets/coconut.svg" alt="" class="coconut-icon"></span>
         <span class="nav-name">Coconut.AI</span>
       </a>
       <div class="nav-end">
@@ -424,8 +553,8 @@
 
     <!-- Hero -->
     <section class="hero">
-      <div class="mascot-wrap" aria-hidden="true">🥥</div>
-      <p class="hero-eyebrow" data-i18n="eyebrow">Personal AI · Local-first · Open source</p>
+      <div class="mascot-wrap" aria-hidden="true"><img src="assets/coconut.svg" alt="Coconut Mascot" class="mascot-img"></div>
+      <p class="hero-eyebrow" data-i18n="eyebrow">Personal AI · Local-first · Private</p>
       <h1>Coconut.AI</h1>
       <p class="hero-tagline" data-i18n="tagline">Your own personal AI coconut. Any chat. The coconut way.</p>
       <p class="hero-lead" data-i18n="heroLead">
@@ -441,7 +570,7 @@
       </div>
 
       <div class="actions">
-        <a class="btn primary" href="/downloads/telegram-ai-router-latest.zip" download data-i18n="btnDownload">🥥 Download Coconut.AI</a>
+        <a class="btn primary" href="/downloads/telegram-ai-router-latest.zip" download data-i18n="btnDownload"><img src="assets/coconut.svg" alt="" class="btn-icon"> Download Coconut.AI</a>
         <a class="btn ghost" href="#setup" data-i18n="btnSetup">Setup Guide</a>
       </div>
 
@@ -454,41 +583,48 @@
       </div>
     </section>
 
+    <!-- Product Preview -->
+    <div class="section product-preview">
+      <div class="preview-row">
+        <img src="assets/product-chat.png" alt="Desktop Chat Preview" class="preview-img desktop">
+        <img src="assets/product-mobile.png" alt="Mobile Chat Preview" class="preview-img mobile">
+      </div>
+    </div>
+
     <div class="divider"></div>
 
     <!-- Features -->
     <div class="section">
       <h2 class="section-title" data-i18n="featTitle">What Coconut.AI does</h2>
-      <p class="section-sub" data-i18n="featSub">Every feature below is real and ships out of the box.</p>
 
       <div class="features-grid">
         <div class="feat-card">
-          <span class="feat-icon">🔀</span>
+          <i data-lucide="git-compare" class="feat-icon"></i>
           <p class="feat-title" data-i18n="f1t">Multi-provider Routing</p>
           <p class="feat-desc" data-i18n="f1d">Send the same prompt to <code>/codex</code>, <code>/claude</code>, or <code>/gemini</code> — Coconut.AI spawns the right local CLI, captures streaming output, and returns the result in Telegram.</p>
         </div>
         <div class="feat-card">
-          <span class="feat-icon">📋</span>
+          <i data-lucide="clipboard-check" class="feat-icon"></i>
           <p class="feat-title" data-i18n="f2t">Plan Mode</p>
           <p class="feat-desc" data-i18n="f2d">Toggle <code>/plan</code> to make the AI draft a step-by-step plan and wait for your confirmation before touching any file or running any command.</p>
         </div>
         <div class="feat-card">
-          <span class="feat-icon">🔄</span>
+          <i data-lucide="history" class="feat-icon"></i>
           <p class="feat-title" data-i18n="f3t">Session Resume</p>
           <p class="feat-desc" data-i18n="f3d">Use <code>/resume</code> to list recent Codex sessions filtered by project, pick one, and continue exactly where you left off — full context restored.</p>
         </div>
         <div class="feat-card">
-          <span class="feat-icon">📁</span>
+          <i data-lucide="folder-git-2" class="feat-icon"></i>
           <p class="feat-title" data-i18n="f4t">Project Switching</p>
           <p class="feat-desc" data-i18n="f4d">Register multiple codebases with <code>/project add</code> and switch active working directory on the fly with <code>/project use</code>. Each task runs in the right repo.</p>
         </div>
         <div class="feat-card">
-          <span class="feat-icon">📡</span>
+          <i data-lucide="zap" class="feat-icon"></i>
           <p class="feat-title" data-i18n="f5t">Live Progress Updates</p>
           <p class="feat-desc" data-i18n="f5d">Long-running tasks stream live status back to Telegram every few seconds — current phase, elapsed time, and a live preview of the AI's output.</p>
         </div>
         <div class="feat-card">
-          <span class="feat-icon">🖼️</span>
+          <i data-lucide="image" class="feat-icon"></i>
           <p class="feat-title" data-i18n="f6t">Image Attachments</p>
           <p class="feat-desc" data-i18n="f6d">Send a screenshot or mockup alongside your message. Coconut.AI downloads it to <code>inbox/</code> and passes the file path to the AI automatically.</p>
         </div>
@@ -514,6 +650,10 @@
           <p class="step-title" data-i18n="s2t">Configure environment</p>
           <code class="step-code">cp .env.example .env.router</code>
           <p class="step-hint" data-i18n="s2h">Add your <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_ALLOWED_USER_ID</code>. Everything else is optional.</p>
+          <a class="help-link" id="helpTrigger">
+            <i data-lucide="help-circle" style="width: 14px; height: 14px;"></i>
+            <span data-i18n="howToGet">How to get these?</span>
+          </a>
         </div>
         <div class="step">
           <div class="step-num">3</div>
@@ -524,28 +664,41 @@
       </div>
     </div>
 
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-content">
+        <button class="modal-close" id="modalClose">
+          <i data-lucide="x"></i>
+        </button>
+        <h3 class="modal-title" data-i18n="modalTitle">Setup Credentials</h3>
+        <ul class="modal-list" id="modalList">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+    </div>
+
     <!-- Footer -->
     <footer>
       <div class="footer-brand">
-        <span>🥥</span>
+        <span><img src="assets/coconut.svg" alt="" class="footer-icon"></span>
         <span>Coconut.AI</span>
       </div>
-      <span class="footer-tagline" data-i18n="footerTagline">THE COCONUT WAY 🥥</span>
+      <span class="footer-tagline" data-i18n="footerTagline">THE COCONUT WAY</span>
     </footer>
 
     <script>
+      lucide.createIcons();
       const copy = {
         en: {
           navChip: "The coconut way",
-          eyebrow: "Personal AI · Local-first · Open source",
+          eyebrow: "Personal AI · Local-first · Private",
           tagline: "Your own personal AI coconut. Any chat. The coconut way.",
           heroLead: "Routes Telegram commands into your local AI workflow — Codex, Claude, Gemini — and sends progress plus key output back to the same chat. Project-aware, session-resumable, always fresh.",
           installLabel: "Quick Start",
-          btnDownload: "🥥 Download Coconut.AI",
+          btnDownload: '<img src="assets/coconut.svg" alt="" class="btn-icon"> Download Coconut.AI',
           btnSetup: "Setup Guide",
           worksWith: "Works with",
           featTitle: "What Coconut.AI does",
-          featSub: "Every feature below is real and ships out of the box.",
           f1t: "Multi-provider Routing",
           f1d: "Send the same prompt to <code>/codex</code>, <code>/claude</code>, or <code>/gemini</code> — Coconut.AI spawns the right local CLI, captures streaming output, and returns the result in Telegram.",
           f2t: "Plan Mode",
@@ -566,19 +719,26 @@
           s2h: "Add your <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_ALLOWED_USER_ID</code>. Everything else is optional.",
           s3t: "Start Coconut.AI",
           s3h: "Keep it running on a stable host. Open Telegram and send your first message.",
-          footerTagline: "THE COCONUT WAY 🥥"
+          howToGet: "How to get these?",
+          modalTitle: "How to get TG Credentials",
+          modalSteps: [
+            "1. Open <b>@BotFather</b> on Telegram.",
+            "2. Send <code>/newbot</code> and follow the steps to get your <b>Bot Token</b>.",
+            "3. Open <b>@userinfobot</b> to find your <b>User ID</b> (use this as <code>TELEGRAM_ALLOWED_USER_ID</code>).",
+            "4. Add both to your <code>.env.router</code> file."
+          ],
+          footerTagline: "THE COCONUT WAY"
         },
         zh: {
           navChip: "椰子之道",
-          eyebrow: "个人 AI · 本地优先 · 开源",
+          eyebrow: "个人 AI · 本地优先 · 私有",
           tagline: "你自己的 AI 椰子。随叫随到。椰子之道。",
           heroLead: "把 Telegram 指令接入本地 AI 工作流——Codex、Claude、Gemini——任务进度与关键输出实时回到同一会话。感知项目上下文，支持恢复历史会话，始终清爽在线。",
           installLabel: "快速开始",
-          btnDownload: "🥥 下载 Coconut.AI",
+          btnDownload: '<img src="assets/coconut.svg" alt="" class="btn-icon"> 下载 Coconut.AI',
           btnSetup: "配置指南",
           worksWith: "支持接入",
           featTitle: "Coconut.AI 能做什么",
-          featSub: "以下所有功能均真实存在，开箱即用。",
           f1t: "多提供商路由",
           f1d: "向 <code>/codex</code>、<code>/claude</code> 或 <code>/gemini</code> 发送相同提示——Coconut.AI 启动对应本地 CLI，捕获流式输出，结果实时返回 Telegram。",
           f2t: "规划模式",
@@ -599,7 +759,15 @@
           s2h: "填入 <code>TELEGRAM_BOT_TOKEN</code> 和 <code>TELEGRAM_ALLOWED_USER_ID</code>，其余均为可选。",
           s3t: "启动 Coconut.AI",
           s3h: "在稳定在线的主机上保持运行。打开 Telegram，发出你的第一条指令。",
-          footerTagline: "椰子之道 🥥"
+          howToGet: "如何获取？",
+          modalTitle: "如何获取 TG 凭据",
+          modalSteps: [
+            "1. 在 Telegram 中打开 <b>@BotFather</b>。",
+            "2. 发送 <code>/newbot</code> 并按提示操作以获取 <b>Bot Token</b>。",
+            "3. 打开 <b>@userinfobot</b> 查看你的 <b>User ID</b> (填入 <code>TELEGRAM_ALLOWED_USER_ID</code>)。",
+            "4. 将这两项填入 <code>.env.router</code> 文件。"
+          ],
+          footerTagline: "椰子之道"
         }
       };
 
@@ -609,18 +777,38 @@
       const preferred = savedLang || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en");
       let currentLang = preferred in copy ? preferred : "en";
 
+      const modalOverlay = document.getElementById("modalOverlay");
+      const modalClose = document.getElementById("modalClose");
+      const helpTrigger = document.getElementById("helpTrigger");
+      const modalList = document.getElementById("modalList");
+
       function applyLang(lang) {
         const dict = copy[lang] || copy.en;
         document.querySelectorAll("[data-i18n]").forEach((el) => {
           const key = el.getAttribute("data-i18n");
           if (key && key in dict) el.innerHTML = dict[key];
         });
+        
+        // Populate modal steps
+        modalList.innerHTML = dict.modalSteps.map(step => `<li>${step}</li>`).join('');
+
         html.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
         langToggle.textContent = lang === "zh" ? "中 / EN" : "EN / 中";
         localStorage.setItem("lang", lang);
+        lucide.createIcons();
       }
 
       applyLang(currentLang);
+
+      helpTrigger.addEventListener("click", () => {
+        modalOverlay.style.display = "flex";
+      });
+      modalClose.addEventListener("click", () => {
+        modalOverlay.style.display = "none";
+      });
+      modalOverlay.addEventListener("click", (e) => {
+        if (e.target === modalOverlay) modalOverlay.style.display = "none";
+      });
       langToggle.addEventListener("click", () => {
         currentLang = currentLang === "zh" ? "en" : "zh";
         applyLang(currentLang);
