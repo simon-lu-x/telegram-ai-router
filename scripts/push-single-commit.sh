@@ -29,6 +29,8 @@ refresh_download_package() {
          "${tmpdir}/${DOWNLOAD_ZIP}" \
          "${tmpdir}/${DOWNLOAD_COMMIT_FILE}" \
          "${tmpdir}/${DOWNLOAD_SHA_FILE}"
+  # Exclude binary installers (e.g. .dmg) — too large to bundle inside the zip
+  find "${tmpdir}/public/downloads" -name "*.dmg" -delete 2>/dev/null || true
 
   mkdir -p "${DOWNLOAD_DIR}"
   (

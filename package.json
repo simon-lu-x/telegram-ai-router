@@ -9,7 +9,8 @@
     "deploy:landing": "firebase deploy --only hosting:landing",
     "deploy:landing:preview": "firebase hosting:channel:deploy preview --only landing --expires 7d",
     "serve:landing": "firebase emulators:start --only hosting",
-    "push:single": "bash scripts/push-single-commit.sh"
+    "push:single": "bash scripts/push-single-commit.sh",
+    "build:macos": "bash scripts/build-macos-app.sh"
   },
   "keywords": [],
   "author": "",

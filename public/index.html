@@ -433,15 +433,14 @@
       </p>
 
       <div class="install-block" aria-label="Quick install">
-        <span class="i-label" data-i18n="installLabel">Quick Start</span>
-        <code><span class="i-comment"># install &amp; configure</span></code>
-        <code>npm install</code>
-        <code>cp .env.example .env.router</code>
-        <code>npm start</code>
+        <span class="i-label" data-i18n="installLabel">Quick Start · macOS</span>
+        <code><span class="i-comment"># download → double-click → follow prompts</span></code>
+        <code data-i18n="installLine">TelegramAIRouter.dmg</code>
       </div>
 
       <div class="actions">
-        <a class="btn primary" href="/downloads/telegram-ai-router-latest.zip" download data-i18n="btnDownload">🥥 Download Coconut.AI</a>
+        <a class="btn primary" href="/downloads/telegram-ai-router.dmg" download data-i18n="btnDownloadMac">🍎 Download for macOS</a>
+        <a class="btn ghost" href="/downloads/telegram-ai-router-latest.zip" download data-i18n="btnDownloadZip">📦 Source (zip)</a>
         <a class="btn ghost" href="#setup" data-i18n="btnSetup">Setup Guide</a>
       </div>
 
@@ -500,26 +499,26 @@
     <!-- Setup -->
     <div class="section setup-section" id="setup">
       <h2 class="section-title" data-i18n="setupTitle">Set up in 3 steps</h2>
-      <p class="section-sub" data-i18n="setupSub">Requires Node ≥ 18, a Telegram Bot Token, and at least one local AI CLI.</p>
+      <p class="section-sub" data-i18n="setupSub">macOS: double-click the .dmg — the app handles everything. Other platforms: Node ≥ 18 required.</p>
 
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
-          <p class="step-title" data-i18n="s1t">Install dependencies</p>
-          <code class="step-code">npm install</code>
-          <p class="step-hint" data-i18n="s1h">Installs <code>node-telegram-bot-api</code> — the only runtime dependency.</p>
+          <p class="step-title" data-i18n="s1t">Download &amp; open</p>
+          <code class="step-code">TelegramAIRouter.dmg</code>
+          <p class="step-hint" data-i18n="s1h">Double-click the .dmg. If macOS warns about an unverified developer, right-click the app and choose Open.</p>
         </div>
         <div class="step">
           <div class="step-num">2</div>
-          <p class="step-title" data-i18n="s2t">Configure environment</p>
-          <code class="step-code">cp .env.example .env.router</code>
-          <p class="step-hint" data-i18n="s2h">Add your <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_ALLOWED_USER_ID</code>. Everything else is optional.</p>
+          <p class="step-title" data-i18n="s2t">Enter your tokens</p>
+          <code class="step-code">BotFather → @userinfobot</code>
+          <p class="step-hint" data-i18n="s2h">The app will prompt for your <code>TELEGRAM_BOT_TOKEN</code> (from @BotFather) and your numeric user ID (from @userinfobot). Saved automatically.</p>
         </div>
         <div class="step">
           <div class="step-num">3</div>
           <p class="step-title" data-i18n="s3t">Start Coconut.AI</p>
-          <code class="step-code">npm start</code>
-          <p class="step-hint" data-i18n="s3h">Keep it running on a stable host. Open Telegram and send your first message.</p>
+          <code class="step-code">double-click → Terminal opens</code>
+          <p class="step-hint" data-i18n="s3h">A Terminal window opens with the bot running. Keep it open and send your first Telegram message. Config is remembered on next launch.</p>
         </div>
       </div>
     </div>
@@ -540,8 +539,10 @@
           eyebrow: "Personal AI · Local-first · Open source",
           tagline: "Your own personal AI coconut. Any chat. The coconut way.",
           heroLead: "Routes Telegram commands into your local AI workflow — Codex, Claude, Gemini — and sends progress plus key output back to the same chat. Project-aware, session-resumable, always fresh.",
-          installLabel: "Quick Start",
-          btnDownload: "🥥 Download Coconut.AI",
+          installLabel: "Quick Start · macOS",
+          installLine: "TelegramAIRouter.dmg",
+          btnDownloadMac: "🍎 Download for macOS",
+          btnDownloadZip: "📦 Source (zip)",
           btnSetup: "Setup Guide",
           worksWith: "Works with",
           featTitle: "What Coconut.AI does",
@@ -559,13 +560,13 @@
           f6t: "Image Attachments",
           f6d: "Send a screenshot or mockup alongside your message. Coconut.AI downloads it to <code>inbox/</code> and passes the file path to the AI automatically.",
           setupTitle: "Set up in 3 steps",
-          setupSub: "Requires Node ≥ 18, a Telegram Bot Token, and at least one local AI CLI.",
-          s1t: "Install dependencies",
-          s1h: "Installs <code>node-telegram-bot-api</code> — the only runtime dependency.",
-          s2t: "Configure environment",
-          s2h: "Add your <code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_ALLOWED_USER_ID</code>. Everything else is optional.",
+          setupSub: "macOS: double-click the .dmg — the app handles everything. Other platforms: Node ≥ 18 required.",
+          s1t: "Download &amp; open",
+          s1h: "Double-click the .dmg. If macOS warns about an unverified developer, right-click the app and choose Open.",
+          s2t: "Enter your tokens",
+          s2h: "The app will prompt for your <code>TELEGRAM_BOT_TOKEN</code> (from @BotFather) and your numeric user ID (from @userinfobot). Saved automatically.",
           s3t: "Start Coconut.AI",
-          s3h: "Keep it running on a stable host. Open Telegram and send your first message.",
+          s3h: "A Terminal window opens with the bot running. Keep it open and send your first Telegram message. Config is remembered on next launch.",
           footerTagline: "THE COCONUT WAY 🥥"
         },
         zh: {
@@ -573,8 +574,10 @@
           eyebrow: "个人 AI · 本地优先 · 开源",
           tagline: "你自己的 AI 椰子。随叫随到。椰子之道。",
           heroLead: "把 Telegram 指令接入本地 AI 工作流——Codex、Claude、Gemini——任务进度与关键输出实时回到同一会话。感知项目上下文，支持恢复历史会话，始终清爽在线。",
-          installLabel: "快速开始",
-          btnDownload: "🥥 下载 Coconut.AI",
+          installLabel: "快速开始 · macOS",
+          installLine: "TelegramAIRouter.dmg",
+          btnDownloadMac: "🍎 下载 macOS 版本",
+          btnDownloadZip: "📦 源码 (zip)",
           btnSetup: "配置指南",
           worksWith: "支持接入",
           featTitle: "Coconut.AI 能做什么",
@@ -592,13 +595,13 @@
           f6t: "图片附件",
           f6d: "随消息发送截图或设计稿。Coconut.AI 自动下载到 <code>inbox/</code> 并将文件路径传给 AI。",
           setupTitle: "3 步完成配置",
-          setupSub: "需要 Node ≥ 18、Telegram Bot Token，以及至少一个本地 AI CLI。",
-          s1t: "安装依赖",
-          s1h: "仅安装 <code>node-telegram-bot-api</code> 这一个运行时依赖。",
-          s2t: "配置环境变量",
-          s2h: "填入 <code>TELEGRAM_BOT_TOKEN</code> 和 <code>TELEGRAM_ALLOWED_USER_ID</code>，其余均为可选。",
+          setupSub: "macOS：双击 .dmg，app 自动引导完成配置。其他平台需要 Node ≥ 18。",
+          s1t: "下载并打开",
+          s1h: "双击 .dmg。如果 macOS 提示"来自未知开发者"，右键点击 app 选择"打开"。",
+          s2t: "填入 Token",
+          s2h: "app 会弹框提示输入 <code>TELEGRAM_BOT_TOKEN</code>（从 @BotFather 获取）和你的数字用户 ID（从 @userinfobot 获取）。自动保存。",
           s3t: "启动 Coconut.AI",
-          s3h: "在稳定在线的主机上保持运行。打开 Telegram，发出你的第一条指令。",
+          s3h: "Terminal 窗口自动打开并运行 bot。保持窗口开着，打开 Telegram 发出第一条指令。下次启动无需重新配置。",
           footerTagline: "椰子之道 🥥"
         }
       };
