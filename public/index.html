@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Coconut.AI — Your personal local-first AI router for Telegram, Codex, Claude, and Gemini workflows." />
+    <title>Coconut.AI</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/coconut.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      /* ── Tokens: Sand & Coconut ── */
+      :root {
+        --bg:      #fcf8f2;
+        --bg-2:    #f5eee0;
+        --surface: rgba(45, 90, 39, 0.05);
+        --surface-hover: rgba(45, 90, 39, 0.08);
+        --line:    rgba(45, 90, 39, 0.10);
+        --ink:     #2c2a26;
+        --muted:   #5c574f;
+        --dim:     #8c8579;
+        --accent:  #2d5a27;
+        --gold:    #b45309;
+        --code-bg: rgba(45, 90, 39, 0.08);
+      }
+
+      /* ── Reset ── */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      body {
+        background-color: var(--bg);
+        background-image:
+          /* Soft sun glow */
+          radial-gradient(ellipse 80% 50% at 50% -10%, rgba(251, 191, 36, 0.15), transparent),
+          /* Beach water touch */
+          radial-gradient(ellipse 60% 40% at 50% 110%, rgba(34, 197, 94, 0.08), transparent);
+        color: var(--ink);
+        font-family: "Space Grotesk", sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* ── Floating language control ── */
+      .coconut-icon { height: 1.4rem; width: auto; }
+      .mascot-img { width: 1em; height: 1em; display: block; }
+      .btn-icon { height: 1.1em; width: auto; vertical-align: -0.15em; margin-right: 8px; }
+      .footer-icon { height: 1.2rem; width: auto; vertical-align: middle; }
+      .lang-control {
+        position: fixed;
+        top: 18px;
+        right: clamp(16px, 4vw, 36px);
+        z-index: 120;
+      }
+      .lang-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--line);
+        background: rgba(252, 248, 242, 0.86);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 0;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s, border-color 0.2s;
+        backdrop-filter: blur(10px);
+      }
+      .lang-toggle:hover,
+      .lang-toggle[aria-expanded="true"] {
+        background: var(--surface);
+        transform: scale(1.05);
+        border-color: rgba(45, 90, 39, 0.18);
+      }
+      .lang-toggle i {
+        width: 18px;
+        height: 18px;
+      }
+      .lang-menu {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        min-width: 144px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(14px);
+        box-shadow: 0 20px 40px rgba(45, 90, 39, 0.12);
+        display: none;
+      }
+      .lang-menu.open {
+        display: grid;
+        gap: 4px;
+      }
+      .lang-option {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font: 500 12px/1.2 "IBM Plex Mono", monospace;
+        letter-spacing: 0.04em;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+      }
+      .lang-option:hover,
+      .lang-option.active {
+        background: var(--surface);
+        color: var(--accent);
+      }
+
+      /* ── Hero ── */
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        justify-content: center;
+        min-height: min(48svh, 560px);
+        padding: clamp(40px, 6vh, 64px) clamp(20px, 5vw, 64px) clamp(28px, 4vh, 44px);
+        position: relative;
+      }
+      .mascot-wrap {
+        font-size: clamp(5.5rem, 12vw, 8.5rem);
+        line-height: 1;
+        margin-bottom: 18px;
+        animation: bob 4s ease-in-out infinite;
+        filter: drop-shadow(0 0 40px var(--code-bg));
+        cursor: default;
+        user-select: none;
+      }
+
+      /* Sunglasses logic: Only show in light mode (default) */
+      .mascot-img {
+        width: 1em;
+        height: 1em;
+        display: block;
+      }
+      /* We will inject SVG directly or use CSS mask if needed, but for now we manipulate SVG content with JS/CSS if we can access shadow dom or just have it in SVG */
+      /* Since we use <img>, we can't easily reach inside. Let's use CSS on a wrapper if we have to. */
+      /* Actually, let's use a filter or just swap the src if needed, but the user asked for sunglasses in light mode. */
+      /* Best approach for <img> is either separate files or a filter. But since I can't easily add sunglasses via filter, I will use a class to toggle a different SVG or use an inline SVG. */
+      /* Let's stick to inline SVG for the mascot to allow internal CSS control. */
+      @keyframes bob {
+        0%, 100% { transform: translateY(0) rotate(-3deg); }
+        50%       { transform: translateY(-10px) rotate(3deg); }
+      }
+      .hero-eyebrow {
+        font: 500 12px/1 "IBM Plex Mono", monospace;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: clamp(2.8rem, 7vw, 5rem);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        margin-bottom: 12px;
+        color: var(--accent);
+      }
+      .hero-tagline {
+        font-size: clamp(0.98rem, 1.7vw, 1.15rem);
+        color: var(--muted);
+        margin-bottom: 14px;
+        max-width: 55ch;
+        line-height: 1.4;
+      }
+      .hero-lead {
+        font-size: clamp(0.9rem, 1.3vw, 1rem);
+        color: var(--muted);
+        max-width: 58ch;
+        line-height: 1.65;
+        margin-bottom: 0;
+      }
+
+      .quickstart-shell {
+        padding: 0 clamp(20px, 5vw, 64px) clamp(72px, 9vw, 116px);
+      }
+      .quickstart-inner {
+        max-width: 520px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* ── Install block ── */
+      .install-block {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+        max-width: 480px;
+        width: 100%;
+        text-align: left;
+        box-shadow: 0 4px 12px rgba(45, 90, 39, 0.04);
+      }
+      .install-block .i-label {
+        font: 500 10px/1 "IBM Plex Mono", monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dim);
+        margin-bottom: 4px;
+      }
+      .install-block code {
+        font: 500 0.9rem/1.8 "IBM Plex Mono", monospace;
+        color: var(--accent);
+        background: none;
+        word-break: break-all;
+      }
+      .install-block .i-comment { color: var(--dim); opacity: 0.5; }
+      .install-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .copy-mini {
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--accent);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font: 600 0.75rem/1 "IBM Plex Mono", monospace;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .copy-mini:hover { background: var(--bg-2); }
+      .install-note {
+        font-size: 0.82rem;
+        line-height: 1.5;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      /* ── CTA buttons ── */
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+      .btn {
+        text-decoration: none;
+        border-radius: 12px;
+        padding: 13px 22px;
+        font: 600 0.95rem/1 "Space Grotesk", sans-serif;
+        letter-spacing: -0.01em;
+        border: 1px solid transparent;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        cursor: pointer;
+      }
+      .btn.primary {
+        color: #fcf8f2;
+        background: var(--accent);
+        box-shadow: 0 4px 20px rgba(45, 90, 39, 0.2);
+      }
+      .btn.primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(45, 90, 39, 0.3);
+      }
+      .btn.ghost {
+        color: var(--ink);
+        border-color: var(--line);
+        background: white;
+      }
+      .btn.ghost:hover {
+        background: var(--bg-2);
+        transform: translateY(-2px);
+      }
+
+      /* ── Provider badges ── */
+      .providers {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 10px;
+      }
+      .provider-note {
+        margin-top: 12px;
+        max-width: 680px;
+        text-align: center;
+        font-size: 0.82rem;
+        line-height: 1.6;
+        color: var(--dim);
+      }
+      .provider-label {
+        font: 500 11px/1 "IBM Plex Mono", monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dim);
+        margin-right: 4px;
+      }
+      .badge {
+        font: 500 12px/1 "IBM Plex Mono", monospace;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        background: white;
+        letter-spacing: 0.04em;
+      }
+
+      /* ── Section wrapper ── */
+      .section {
+        padding: 0 clamp(20px, 5vw, 64px);
+        max-width: 1320px;
+        margin: 0 auto;
+      }
+      .section-title {
+        text-align: center;
+        font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 8px;
+        color: var(--accent);
+      }
+      .section-sub {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.98rem;
+        margin-bottom: 40px;
+      }
+      .divider {
+        height: 60px;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 1200 60' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 30c300 30 600-30 900 30 100 20 200 10 300 0' stroke='rgba(45, 90, 39, 0.12)' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+        background-size: 100% 100%;
+        margin: 40px 0;
+      }
+
+      /* ── Feature grid ── */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 80px;
+      }
+      .feat-card {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 28px 24px;
+        transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        box-shadow: 0 4px 12px rgba(45, 90, 39, 0.04);
+      }
+      .feat-card:hover {
+        background: var(--bg-2);
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+      .feat-icon {
+        color: var(--accent);
+        margin-bottom: 14px;
+        display: block;
+      }
+      .feat-title {
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin-bottom: 8px;
+        color: var(--ink);
+      }
+      .feat-desc {
+        font-size: 0.88rem;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+      .feat-desc code {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.83em;
+        background: var(--code-bg);
+        color: var(--accent);
+        padding: 1px 5px;
+        border-radius: 5px;
+      }
+
+      /* ── Product Preview ── */
+      .product-preview {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+        align-items: center;
+        margin-bottom: 80px;
+      }
+      .preview-card {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      .preview-img {
+        width: 100%;
+        max-width: 960px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        box-shadow: 0 30px 60px rgba(45, 90, 39, 0.15);
+        background: white;
+      }
+      .preview-img.mobile {
+        max-width: 320px;
+      }
+      .preview-row {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        width: 100%;
+      }
+      @media (min-width: 1024px) {
+        .preview-row {
+          flex-direction: row;
+          justify-content: center;
+          align-items: flex-start;
+          gap: 40px;
+        }
+        .preview-card.desktop {
+          flex: 0 1 min(700px, 52vw);
+        }
+        .preview-card.mobile {
+          flex: 0 1 min(360px, 28vw);
+        }
+        .preview-img {
+          width: 100%;
+          height: auto;
+          max-width: 100%;
+        }
+      }
+
+      /* ── Setup ── */
+      .setup-section {
+        margin-bottom: 80px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      .step {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 28px 24px;
+        box-shadow: 0 4px 12px rgba(45, 90, 39, 0.04);
+      }
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--code-bg);
+        border: 1px solid var(--line);
+        font: 700 13px/1 "IBM Plex Mono", monospace;
+        color: var(--accent);
+        margin-bottom: 14px;
+      }
+      .step-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: var(--ink);
+      }
+      .step-code {
+        font: 500 0.85rem/1.7 "IBM Plex Mono", monospace;
+        color: var(--accent);
+        background: var(--code-bg);
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        display: block;
+        word-break: break-all;
+      }
+      .step-hint {
+        margin-top: 10px;
+        font-size: 0.83rem;
+        color: var(--muted);
+        opacity: 0.8;
+        line-height: 1.5;
+      }
+      .help-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+        margin-top: 8px;
+        font-weight: 500;
+        transition: opacity 0.2s;
+      }
+      .help-link:hover { opacity: 0.8; }
+
+      /* ── Modal ── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 20px;
+      }
+      .modal-content {
+        background: var(--bg-2);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        max-width: 500px;
+        width: 100%;
+        padding: 32px;
+        position: relative;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .modal-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        color: var(--muted);
+        cursor: pointer;
+        background: none;
+        border: none;
+      }
+      .modal-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: var(--ink);
+      }
+      .modal-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .modal-list li {
+        font-size: 0.95rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .modal-list b { color: var(--accent); }
+
+      /* ── Footer ── */
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 28px clamp(20px, 5vw, 64px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--ink);
+      }
+      .footer-tagline {
+        font: 500 12px/1 "IBM Plex Mono", monospace;
+        color: var(--accent);
+        letter-spacing: 0.06em;
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 860px) {
+        .features-grid,
+        .steps { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 560px) {
+        .features-grid,
+        .steps { grid-template-columns: 1fr; }
+        .actions { flex-direction: column; align-items: stretch; }
+        .btn { text-align: center; }
+        .install-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .copy-mini { width: 100%; }
+        footer { flex-direction: column; text-align: center; }
+        .footer-tagline { text-align: center; }
+        .lang-control {
+          top: 14px;
+          right: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="lang-control">
+      <button class="lang-toggle" type="button" id="langToggle" aria-label="Select language" aria-expanded="false" aria-haspopup="true" aria-controls="langMenu">
+        <i data-lucide="globe"></i>
+      </button>
+      <div class="lang-menu" id="langMenu" role="menu" aria-label="Language menu">
+        <button class="lang-option" type="button" data-lang="zh" role="menuitem">中文</button>
+        <button class="lang-option" type="button" data-lang="en" role="menuitem">English</button>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="mascot-wrap" aria-hidden="true"><img src="assets/coconut.svg" alt="Coconut Mascot" class="mascot-img"></div>
+      <h1>Coconut.AI</h1>
+      <p class="hero-tagline" data-i18n="tagline">Personal AI · Local-first · Self-hosted</p>
+      <p class="hero-lead" data-i18n="heroLead">
+        Routes Telegram commands into your local AI workflow — Codex, Claude, Gemini — and sends progress plus key output back to the same chat. Project-aware, session-resumable, always fresh.
+      </p>
+    </section>
+
+    <div class="section quickstart-shell">
+      <div class="quickstart-inner">
+        <div class="install-block" aria-label="Quick install">
+          <span class="i-label" data-i18n="installLabel">Quick Start · macOS</span>
+          <code><span class="i-comment" data-i18n="installComment"># install → register launch agent → run once to finish setup</span></code>
+          <div class="install-row">
+            <code id="installCommand">curl -fsSL https://coconut-ai-router.web.app/install.sh | bash</code>
+            <button class="copy-mini" id="copyMiniBtn" type="button" data-i18n="copyCode">Copy</button>
+          </div>
+          <p class="install-note" data-i18n="installNote">Requires macOS, Node.js 18+, and at least one local AI CLI (Codex / Claude / Gemini). The installer sets up a LaunchAgent and keeps logs under ~/.coconut-ai/logs.</p>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="copyInstallBtn" type="button" data-i18n="btnCopyInstall">Copy install command</button>
+          <a class="btn ghost" href="/downloads/coconut-ai-latest.zip" download data-i18n="btnDownloadZip">📦 Runtime zip</a>
+          <a class="btn ghost" href="#setup" data-i18n="btnSetup">Setup Guide</a>
+        </div>
+
+        <div class="providers">
+          <span class="provider-label" data-i18n="worksWith">Works with</span>
+          <span class="badge">Codex</span>
+          <span class="badge">Claude</span>
+          <span class="badge">Gemini</span>
+          <span class="badge">Telegram</span>
+        </div>
+        <p class="provider-note" data-i18n="providerNote">&bull; Coconut.AI is free &amp; open source — AI usage (Codex / Claude / Gemini) is billed directly by each provider, and messages still pass through Telegram plus your chosen AI provider.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Product Preview -->
+    <div class="section product-preview">
+      <h2 class="section-title" data-i18n="previewTitle">Product Preview</h2>
+        <div class="preview-row">
+          <div class="preview-card desktop">
+          <img id="previewDesktop" src="assets/product-chat-latest.png" alt="Desktop Chat Preview" class="preview-img desktop">
+          </div>
+          <div class="preview-card mobile">
+          <img id="previewMobile" src="assets/product-mobile.png" alt="Mobile Chat Preview" class="preview-img mobile">
+          </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Features -->
+    <div class="section">
+      <h2 class="section-title" data-i18n="featTitle">What Coconut.AI does</h2>
+
+      <div class="features-grid">
+        <div class="feat-card">
+          <i data-lucide="git-compare" class="feat-icon"></i>
+          <p class="feat-title" data-i18n="f1t">Multi-provider Routing</p>
+          <p class="feat-desc" data-i18n="f1d">Send the same prompt to <code>/codex</code>, <code>/claude</code>, or <code>/gemini</code> — Coconut.AI spawns the right local CLI, captures streaming output, and returns the result in Telegram.</p>
+        </div>
+        <div class="feat-card">
+          <i data-lucide="clipboard-check" class="feat-icon"></i>
+          <p class="feat-title" data-i18n="f2t">Plan Mode</p>
+          <p class="feat-desc" data-i18n="f2d">Toggle <code>/plan</code> to ask the AI to draft a step-by-step plan first, then wait for your confirmation before implementation on a best-effort basis.</p>
+        </div>
+        <div class="feat-card">
+          <i data-lucide="history" class="feat-icon"></i>
+          <p class="feat-title" data-i18n="f3t">Session Resume</p>
+          <p class="feat-desc" data-i18n="f3d">Use <code>/resume</code> to list recent Codex sessions filtered by project, pick one, and continue exactly where you left off — full context restored.</p>
+        </div>
+        <div class="feat-card">
+          <i data-lucide="folder-git-2" class="feat-icon"></i>
+          <p class="feat-title" data-i18n="f4t">Project Switching</p>
+          <p class="feat-desc" data-i18n="f4d">Register multiple codebases with <code>/project add</code> and switch active working directory on the fly with <code>/project use</code>. Each task runs in the right repo.</p>
+        </div>
+        <div class="feat-card">
+          <i data-lucide="zap" class="feat-icon"></i>
+          <p class="feat-title" data-i18n="f5t">Live Progress Updates</p>
+          <p class="feat-desc" data-i18n="f5d">Long-running tasks stream live status back to Telegram every few seconds — current phase, elapsed time, and a live preview of the AI's output.</p>
+        </div>
+        <div class="feat-card">
+          <i data-lucide="image" class="feat-icon"></i>
+          <p class="feat-title" data-i18n="f6t">Image Attachments</p>
+          <p class="feat-desc" data-i18n="f6d">Send a screenshot or mockup alongside your message. Coconut.AI downloads it to its attachment folder and passes the file path to the AI automatically.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Setup -->
+    <div class="section setup-section" id="setup">
+      <h2 class="section-title" data-i18n="setupTitle">Set up in 4 steps</h2>
+      <p class="section-sub" data-i18n="setupSub">macOS only for now. Install Node.js 18+ and at least one local AI CLI, run one shell command, finish first-run setup in Terminal, then let launchd keep it alive.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <p class="step-title" data-i18n="s1t">Install Node.js + one AI CLI</p>
+          <code class="step-code">node -v</code>
+          <p class="step-hint" data-i18n="s1h">Before installing Coconut.AI, make sure Node.js 18+ is available and at least one local CLI such as <code>codex</code>, <code>claude</code>, or <code>gemini</code> can run.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <p class="step-title" data-i18n="s2t">Run the installer</p>
+          <code class="step-code" id="setupCommand">curl -fsSL https://coconut-ai-router.web.app/install.sh | bash</code>
+          <p class="step-hint" data-i18n="s2h">The script downloads the latest zip, verifies its SHA-256, installs into <code>~/.coconut-ai</code>, and registers a LaunchAgent.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <p class="step-title" data-i18n="s3t">Enter Telegram credentials</p>
+          <code class="step-code">~/.coconut-ai/bin/coconut-ai --foreground</code>
+          <p class="step-hint" data-i18n="s3h">On first run, Terminal prompts for <code>TELEGRAM_BOT_TOKEN</code> and your numeric Telegram user ID. They are saved under <code>~/.coconut-ai/env</code>.</p>
+          <a class="help-link" id="helpTrigger">
+            <i data-lucide="help-circle" style="width: 14px; height: 14px;"></i>
+            <span data-i18n="howToGet">How to get these?</span>
+          </a>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <p class="step-title" data-i18n="s4t">Run in the background</p>
+          <code class="step-code">launchctl kickstart -k gui/$UID/com.coconut-ai</code>
+          <p class="step-hint" data-i18n="s4h">The installer registers a LaunchAgent. Kick it once after setup, then macOS keeps Coconut.AI available in the background.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-content">
+        <button class="modal-close" id="modalClose">
+          <i data-lucide="x"></i>
+        </button>
+        <h3 class="modal-title" data-i18n="modalTitle">Setup Credentials</h3>
+        <ul class="modal-list" id="modalList">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-brand">
+        <span><img src="assets/coconut.svg" alt="" class="footer-icon"></span>
+        <span>Coconut.AI</span>
+      </div>
+        <span class="footer-tagline" data-i18n="footerTagline">PRIVATE LOCAL AI ROUTER</span>
+    </footer>
+
+    <script>
+      lucide.createIcons();
+      const copy = {
+        en: {
+          eyebrow: "Personal AI · Local-first · Self-hosted",
+          tagline: "Personal AI · Local-first · Self-hosted",
+          heroLead: "Routes Telegram commands into your local AI workflow — Codex, Claude, Gemini — and sends progress plus key output back to the same chat. Project-aware, session-resumable, always fresh.",
+          installLabel: "Quick Start · macOS",
+          installComment: "# install -> register launch agent -> run once to finish setup",
+          installNote: "Requires macOS, Node.js 18+, and at least one local AI CLI (Codex / Claude / Gemini). The installer sets up a LaunchAgent and keeps logs under ~/.coconut-ai/logs.",
+          copyCode: "Copy",
+          copied: "Copied",
+          btnCopyInstall: "Copy install command",
+          btnDownloadZip: "📦 Runtime zip",
+          btnSetup: "Setup Guide",
+          worksWith: "Works with",
+          providerNote: "&bull; Coconut.AI is free &amp; open source — AI usage (Codex / Claude / Gemini) is billed directly by each provider, and messages still pass through Telegram plus your chosen AI provider.",
+          previewTitle: "Product Preview",
+          featTitle: "What Coconut.AI does",
+          f1t: "Multi-provider Routing",
+          f1d: "Send the same prompt to <code>/codex</code>, <code>/claude</code>, or <code>/gemini</code> — Coconut.AI spawns the right local CLI, captures streaming output, and returns the result in Telegram.",
+          f2t: "Plan Mode",
+          f2d: "Toggle <code>/plan</code> to ask the AI for a step-by-step plan first, then wait for your confirmation before implementation on a best-effort basis.",
+          f3t: "Session Resume",
+          f3d: "Use <code>/resume</code> to list recent Codex sessions filtered by project, pick one, and continue exactly where you left off — full context restored.",
+          f4t: "Project Switching",
+          f4d: "Register multiple codebases with <code>/project add</code> and switch active working directory on the fly with <code>/project use</code>. Each task runs in the right repo.",
+          f5t: "Live Progress Updates",
+          f5d: "Long-running tasks stream live status back to Telegram every few seconds — current phase, elapsed time, and a live preview of the AI's output.",
+          f6t: "Image Attachments",
+          f6d: "Send a screenshot or mockup alongside your message. Coconut.AI downloads it to its attachment folder and passes the file path to the AI automatically.",
+          setupTitle: "Set up in 4 steps",
+          setupSub: "macOS only for now. Install Node.js 18+ and at least one local AI CLI, run one shell command, finish first-run setup in Terminal, then let launchd keep it alive.",
+          s1t: "Install Node.js + one AI CLI",
+          s1h: "Before installing Coconut.AI, make sure Node.js 18+ is available and at least one local CLI such as <code>codex</code>, <code>claude</code>, or <code>gemini</code> can run.",
+          s2t: "Run the installer",
+          s3t: "Enter Telegram credentials",
+          s4t: "Run in the background",
+          s2h: "The script downloads the latest zip, verifies its SHA-256, installs into <code>~/.coconut-ai</code>, and registers a LaunchAgent.",
+          s3h: "On first run, Terminal prompts for <code>TELEGRAM_BOT_TOKEN</code> and your numeric Telegram user ID. They are saved under <code>~/.coconut-ai/env</code>.",
+          s4h: "The installer registers a LaunchAgent. Kick it once after setup, then macOS keeps Coconut.AI available in the background.",
+          howToGet: "How to get these?",
+          modalTitle: "How to get TG Credentials",
+          modalSteps: [
+            "1. Open <b>@BotFather</b> on Telegram.",
+            "2. Send <code>/newbot</code> and follow the steps to get your <b>Bot Token</b>.",
+            "3. Open <b>@userinfobot</b> to find your <b>User ID</b> (use this as <code>TELEGRAM_ALLOWED_USER_ID</code>).",
+            "4. Run <code>~/.coconut-ai/bin/coconut-ai --foreground</code> once and paste both values there."
+          ],
+          footerTagline: "LOCAL-FIRST SELF-HOSTED ROUTER"
+        },
+        zh: {
+          eyebrow: "个人 AI · 本地优先 · 自托管",
+          tagline: "个人 AI · 本地优先 · 自托管",
+          heroLead: "把 Telegram 指令接入本地 AI 工作流——Codex、Claude、Gemini——任务进度与关键输出实时回到同一会话。感知项目上下文，支持恢复历史会话，始终清爽在线。",
+          installLabel: "快速开始 · macOS",
+          installComment: "# 安装 -> 注册后台代理 -> 首次运行完成配置",
+          installNote: "需要 macOS、Node.js 18+，以及至少一个本地 AI CLI（Codex / Claude / Gemini）。安装器会创建 LaunchAgent，并把日志写到 ~/.coconut-ai/logs。",
+          copyCode: "复制",
+          copied: "已复制",
+          btnCopyInstall: "复制安装命令",
+          btnDownloadZip: "📦 运行包 (zip)",
+          btnSetup: "配置指南",
+          worksWith: "支持接入",
+          providerNote: "&bull; Coconut.AI 本身免费开源 —— AI 使用费用（Codex / Claude / Gemini）由各平台直接计费；消息仍会经过 Telegram 和你选择的 AI 平台。",
+          previewTitle: "产品预览",
+          featTitle: "Coconut.AI 能做什么",
+          f1t: "多提供商路由",
+          f1d: "向 <code>/codex</code>、<code>/claude</code> 或 <code>/gemini</code> 发送相同提示——Coconut.AI 启动对应本地 CLI，捕获流式输出，结果实时返回 Telegram。",
+          f2t: "规划模式",
+          f2d: "切换 <code>/plan</code>，让 AI 先给出分步计划，再以尽力而为的方式等待你确认后进入实施。",
+          f3t: "会话恢复",
+          f3d: "用 <code>/resume</code> 列出按项目筛选的近期 Codex 会话，选择一个，从上次中断处继续——完整上下文恢复。",
+          f4t: "项目切换",
+          f4d: "用 <code>/project add</code> 注册多个代码库，随时用 <code>/project use</code> 切换工作目录。每个任务都在正确的仓库里运行。",
+          f5t: "实时进度推送",
+          f5d: "长时间任务每隔几秒向 Telegram 推送一次实时状态——当前阶段、已用时间、AI 输出实时预览。",
+          f6t: "图片附件",
+          f6d: "随消息发送截图或设计稿。Coconut.AI 会自动下载到附件目录，并将文件路径传给 AI。",
+          setupTitle: "4 步完成配置",
+          setupSub: "目前先支持 macOS。先安装 Node.js 18+ 和至少一个本地 AI CLI，运行一条 shell 命令，在 Terminal 完成首次配置，然后交给 launchd 常驻。",
+          s1t: "安装 Node.js + 一个 AI CLI",
+          s1h: "安装 Coconut.AI 之前，请先确认 Node.js 18+ 可用，并且本机至少能运行一个 CLI，例如 <code>codex</code>、<code>claude</code> 或 <code>gemini</code>。",
+          s2t: "运行安装器",
+          s3t: "填入 Telegram 凭据",
+          s4t: "切到后台常驻",
+          s2h: "脚本会下载最新 zip，校验 SHA-256，安装到 <code>~/.coconut-ai</code>，并注册 LaunchAgent。",
+          s3h: "首次运行时，Terminal 会提示输入 <code>TELEGRAM_BOT_TOKEN</code> 和 Telegram 数字用户 ID，并保存到 <code>~/.coconut-ai/env</code>。",
+          s4h: "安装器已经注册 LaunchAgent。完成配置后执行一次 kickstart，macOS 就会在后台保持 Coconut.AI 可用。",
+          howToGet: "如何获取？",
+          modalTitle: "如何获取 TG 凭据",
+          modalSteps: [
+            "1. 在 Telegram 中打开 <b>@BotFather</b>。",
+            "2. 发送 <code>/newbot</code> 并按提示操作以获取 <b>Bot Token</b>。",
+            "3. 打开 <b>@userinfobot</b> 查看你的 <b>User ID</b> (填入 <code>TELEGRAM_ALLOWED_USER_ID</code>)。",
+            "4. 执行一次 <code>~/.coconut-ai/bin/coconut-ai --foreground</code>，把这两个值粘贴进去。"
+          ],
+          footerTagline: "本地优先 自托管路由"
+        }
+      };
+
+      const langToggle = document.getElementById("langToggle");
+      const langMenu = document.getElementById("langMenu");
+      const langOptions = Array.from(document.querySelectorAll(".lang-option"));
+      const html = document.documentElement;
+      const savedLang = localStorage.getItem("lang");
+      const preferred = savedLang || ((navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en");
+      let currentLang = preferred in copy ? preferred : "en";
+
+      const modalOverlay = document.getElementById("modalOverlay");
+      const modalClose = document.getElementById("modalClose");
+      const helpTrigger = document.getElementById("helpTrigger");
+      const modalList = document.getElementById("modalList");
+      const installCommandEl = document.getElementById("installCommand");
+      const setupCommandEl = document.getElementById("setupCommand");
+      const copyMiniBtn = document.getElementById("copyMiniBtn");
+      const copyInstallBtn = document.getElementById("copyInstallBtn");
+      const previewDesktopEl = document.getElementById("previewDesktop");
+      const previewMobileEl = document.getElementById("previewMobile");
+      const installCommand = `curl -fsSL ${new URL("/install.sh", window.location.origin).href} | bash`;
+      const previewImages = {
+        zh: {
+          desktop: "assets/product-chat-latest.png",
+          mobile: "assets/product-preview-zh-2.jpg"
+        },
+        en: {
+          desktop: "assets/product-preview-en-1.jpg",
+          mobile: "assets/product-preview-en-2.jpg"
+        }
+      };
+
+      function renderInstallCommand() {
+        installCommandEl.textContent = installCommand;
+        setupCommandEl.textContent = installCommand;
+      }
+
+      function renderPreviewImages(lang) {
+        const images = previewImages[lang] || previewImages.en;
+        previewDesktopEl.src = images.desktop;
+        previewMobileEl.src = images.mobile;
+      }
+
+      async function copyInstallCommand() {
+        const dict = copy[currentLang] || copy.en;
+        try {
+          await navigator.clipboard.writeText(installCommand);
+          copyMiniBtn.textContent = dict.copied;
+          copyInstallBtn.textContent = dict.copied;
+          window.setTimeout(() => {
+            const latest = copy[currentLang] || copy.en;
+            copyMiniBtn.textContent = latest.copyCode;
+            copyInstallBtn.textContent = latest.btnCopyInstall;
+          }, 1500);
+        } catch (err) {
+          window.alert(installCommand);
+        }
+      }
+
+      function applyLang(lang) {
+        const dict = copy[lang] || copy.en;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (key && key in dict) el.innerHTML = dict[key];
+        });
+        renderInstallCommand();
+        renderPreviewImages(lang);
+        // Populate modal steps
+        modalList.innerHTML = dict.modalSteps.map(step => `<li>${step}</li>`).join('');
+
+        html.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
+        langToggle.setAttribute("aria-label", lang === "zh" ? "选择语言" : "Select language");
+        langOptions.forEach((option) => {
+          option.classList.toggle("active", option.dataset.lang === lang);
+        });
+        localStorage.setItem("lang", lang);
+        lucide.createIcons();
+      }
+
+      function setLangMenu(open) {
+        langMenu.classList.toggle("open", open);
+        langToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+
+      applyLang(currentLang);
+
+      helpTrigger.addEventListener("click", () => {
+        modalOverlay.style.display = "flex";
+      });
+      modalClose.addEventListener("click", () => {
+        modalOverlay.style.display = "none";
+      });
+      modalOverlay.addEventListener("click", (e) => {
+        if (e.target === modalOverlay) modalOverlay.style.display = "none";
+      });
+      langToggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setLangMenu(!langMenu.classList.contains("open"));
+      });
+      langOptions.forEach((option) => {
+        option.addEventListener("click", () => {
+          currentLang = option.dataset.lang || "en";
+          applyLang(currentLang);
+          setLangMenu(false);
+        });
+      });
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".lang-control")) {
+          setLangMenu(false);
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          setLangMenu(false);
+        }
+      });
+      copyMiniBtn.addEventListener("click", copyInstallCommand);
+      copyInstallBtn.addEventListener("click", copyInstallCommand);
+    </script>
+  </body>
+</html>
